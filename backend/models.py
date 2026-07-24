@@ -1,11 +1,12 @@
 from sqlalchemy import (
-    Boolean, Column, Date, Integer, Numeric, String,
-    Text, ForeignKey, UniqueConstraint, CheckConstraint, Index
+    Boolean, Column, Date, DateTime, Integer, Numeric, String,
+    Text, ForeignKey, UniqueConstraint, CheckConstraint
 )
-from sqlalchemy.dialects.postgresql import TIMESTAMPTZ
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from backend.database import Base
+
+TIMESTAMPTZ = DateTime(timezone=True)
 
 
 # ============================================================
