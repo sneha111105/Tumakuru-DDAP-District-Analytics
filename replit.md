@@ -1,45 +1,64 @@
-# [Project name]
+# Tumakuru District Development Analytics Platform
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A government data intelligence platform for monitoring development KPIs across education, agriculture, healthcare, employment, and infrastructure for the Tumakuru district.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- `artifacts/api-server: API Server` workflow — FastAPI backend (port 8080, path `/api`)
+- `artifacts/tumakuru-dashboard: web` workflow — React+Vite frontend (path `/`)
+- `pnpm --filter @workspace/api-spec run codegen` — regenerate React Query hooks from OpenAPI spec
 
 ## Stack
 
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- **Frontend:** React 19 + TypeScript + Tailwind CSS + Wouter (routing) + React Query
+- **Backend:** FastAPI (Python 3.11) + Uvicorn
+- **Database:** PostgreSQL + SQLAlchemy ORM (Python)
+- **Auth:** JWT (python-jose + passlib/bcrypt)
+- **API Codegen:** Orval (OpenAPI → React Query hooks)
+- **Charts (planned):** Plotly
+- **Maps (planned):** Leaflet
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `backend/` — FastAPI Python application (workspace root)
+  - `backend/main.py` — app entry point, CORS, router mounting
+  - `backend/models.py` — SQLAlchemy models
+  - `backend/schemas.py` — Pydantic schemas
+  - `backend/auth_utils.py` — JWT encode/decode, bcrypt hashing
+  - `backend/database.py` — SQLAlchemy engine + session
+  - `backend/routers/auth.py` — /api/auth/* endpoints
+- `lib/api-spec/openapi.yaml` — OpenAPI contract (source of truth)
+- `artifacts/tumakuru-dashboard/src/` — React frontend
+  - `src/context/AuthContext.tsx` — JWT auth context + localStorage
+  - `src/components/ProtectedRoute.tsx` — auth guard
+  - `src/pages/` — Login, Register, Dashboard
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- FastAPI runs under the existing `artifacts/api-server` artifact (path `/api`) — its `artifact.toml` run command uses `cd /home/runner/workspace && uvicorn backend.main:app`
+- SQLAlchemy creates tables automatically on startup (`Base.metadata.create_all`)
+- OpenAPI spec drives React Query codegen (Orval); always run codegen after spec changes
+- JWT stored in localStorage; `Authorization: Bearer <token>` header injected via custom fetch
+- `SESSION_SECRET` env var used as JWT signing key
 
-## Product
+## Milestones completed
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+1. **Authentication** — Login, Register, protected routes, JWT, FastAPI backend, users table
+
+## Milestones planned
+
+2. District Overview · 3. Education · 4. Agriculture · 5. Healthcare · 6. Employment · 7. Infrastructure · 8. Environment · 9. Crime · 10. Tourism · 11. Government Schemes · 12. ETL Pipeline · 13. ML · 14. AI Insights · 15. Deployment
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Generate only one milestone at a time
+- Do not regenerate existing files
+- Keep explanations under 5 lines
+- Return only files that changed
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- Run codegen after every OpenAPI spec change: `pnpm --filter @workspace/api-spec run codegen`
+- Do not use `format: email` in OpenAPI spec — Zod v3 doesn't support `zod.email()`
+- FastAPI backend must be started from workspace root (not `artifacts/api-server/`); `cd /home/runner/workspace` is baked into the workflow command
+- Avoid `uvicorn --workers` in dev (reload + workers conflict); use `--reload` for dev, `--workers 4` for prod
