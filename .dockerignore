@@ -12,8 +12,6 @@ build/
 
 # Node / frontend (not needed by backend image)
 node_modules/
-artifacts/
-lib/
 
 # Dev / test artifacts
 .pytest_cache/
