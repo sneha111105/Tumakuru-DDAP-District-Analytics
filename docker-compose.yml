@@ -1,0 +1,79 @@
+version: "3.9"
+
+# ── Tumakuru DDAP — Full-stack Docker Compose ─────────────────────────────────
+# Usage:
+#   docker compose up --build          # start all services
+#   docker compose up --build backend  # backend only
+#   docker compose down -v             # tear down (removes DB volume)
+#
+# Secrets: create a .env file at the project root (see .env.example):
+#   DATABASE_URL=postgresql://ddap:ddap@db:5432/tumakuru
+#   SESSION_SECRET=change-me-in-production
+
+services:
+
+  # ── PostgreSQL 15 ────────────────────────────────────────────────────────────
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER:     ${POSTGRES_USER:-ddap}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ddap}
+      POSTGRES_DB:       ${POSTGRES_DB:-tumakuru}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ddap} -d ${POSTGRES_DB:-tumakuru}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── FastAPI Backend ──────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ddap}:${POSTGRES_PASSWORD:-ddap}@db:5432/${POSTGRES_DB:-tumakuru}
+      SESSION_SECRET: ${SESSION_SECRET:-change-this-in-production}
+      DEBUG: ${DEBUG:-false}
+    ports:
+      - "8080:8080"
+    volumes:
+      # Mount model artifacts and CSV data as a volume for persistence
+      - model_data:/app/backend/data/models
+      - csv_data:/app/backend/data/csv
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/healthz')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+  # ── React Frontend ───────────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: .
+      dockerfile: artifacts/tumakuru-dashboard/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "80:80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/index.html"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  db_data:
+  model_data:
+  csv_data:

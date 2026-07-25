@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+.env
+.pythonlibs/
+
+# Node / frontend (not needed by backend image)
+node_modules/
+artifacts/
+lib/
+
+# Dev / test artifacts
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+*.log
+
+# ML model files (mounted as volume)
+backend/data/models/
+
+# Replit-specific
+.replit
+.cache/
+.config/
+replit.nix
+.upm/
+uv.lock

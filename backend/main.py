@@ -9,7 +9,7 @@ from backend.core.exceptions import integrity_error_handler, unhandled_error_han
 from backend.database import Base, engine
 
 # ── Routers ────────────────────────────────────────────────
-from backend.routers import auth, education, agriculture
+from backend.routers import auth, education, agriculture, district_overview
 
 # Remaining routers are imported as they are implemented
 # from backend.routers import (
@@ -65,7 +65,7 @@ app.add_exception_handler(Exception,      unhandled_error_handler)
 app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
 
 # Uncomment each router as its milestone is implemented:
-# app.include_router(district_overview.router, prefix="/api/district",       tags=["District Overview"])
+app.include_router(district_overview.router,  prefix="/api/district",       tags=["District Overview"])
 app.include_router(education.router,          prefix="/api/education",      tags=["Education"])
 app.include_router(agriculture.router,        prefix="/api/agriculture",    tags=["Agriculture"])
 # app.include_router(healthcare.router,        prefix="/api/healthcare",     tags=["Healthcare"])

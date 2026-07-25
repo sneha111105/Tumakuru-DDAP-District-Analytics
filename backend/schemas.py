@@ -251,3 +251,56 @@ class AgricultureOverview(BaseModel):
     food_grain_crops:         int
     cash_crops:               int
     horticulture_crops:       int
+
+
+# ── District Overview ──────────────────────────────────────────────────────
+
+class DistrictSummary(BaseModel):
+    taluk_count:             int
+    total_area_sq_km:        Optional[float]
+    total_population:        Optional[int]
+    avg_population_density:  Optional[float]
+    avg_sex_ratio:           Optional[int]
+    urban_population:        Optional[int]
+    rural_population:        Optional[int]
+    total_schools:           int
+    total_hospitals:         int
+    reference_year:          Optional[int]
+
+
+class TalukDetail(BaseModel):
+    id:           int
+    name:         str
+    code:         str
+    area_sq_km:   Optional[float]
+    headquarters: Optional[str]
+
+    model_config = {"from_attributes": True}
+
+
+class PopulationTrend(BaseModel):
+    year:              int
+    total_population:  Optional[int]
+    urban_population:  Optional[int]
+    rural_population:  Optional[int]
+
+
+class TalukDemographicRow(BaseModel):
+    taluk_id:           int
+    taluk_name:         str
+    taluk_code:         str
+    area_sq_km:         Optional[float]
+    year:               int
+    total_population:   Optional[int]
+    male_population:    Optional[int]
+    female_population:  Optional[int]
+    urban_population:   Optional[int]
+    rural_population:   Optional[int]
+    sex_ratio:          Optional[int]
+    population_density: Optional[float]
+
+
+class UrbanRuralSplit(BaseModel):
+    taluk_name: str
+    urban:      int
+    rural:      int
