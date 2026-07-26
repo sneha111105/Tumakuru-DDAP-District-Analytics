@@ -19,6 +19,7 @@ import {
   ChevronRight,
   LogOut,
   User as UserIcon,
+  Info,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -54,6 +55,12 @@ const NAV_SECTIONS = [
       { label: 'ETL Pipeline',      href: '/etl',          icon: Database },
       { label: 'Machine Learning',  href: '/ml',           icon: BrainCircuit },
       { label: 'AI Insights',       href: '/ai-insights',  icon: Sparkles },
+    ],
+  },
+  {
+    label: 'Platform',
+    items: [
+      { label: 'About',             href: '/about',        icon: Info },
     ],
   },
 ];

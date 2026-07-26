@@ -24,6 +24,7 @@ import SchemesPage      from '@/pages/schemes/index';
 import EtlPage          from '@/pages/etl/index';
 import MlPage           from '@/pages/ml/index';
 import AiInsightsPage   from '@/pages/ai-insights/index';
+import AboutPage        from '@/pages/about/index';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
@@ -78,6 +79,7 @@ function Router() {
         ['/etl',            <EtlPage />],
         ['/ml',             <MlPage />],
         ['/ai-insights',    <AiInsightsPage />],
+        ['/about',          <AboutPage />],
       ].map(([path, page]) => (
         <Route key={path as string} path={path as string}>
           <ProtectedRoute>{page as React.ReactNode}</ProtectedRoute>
